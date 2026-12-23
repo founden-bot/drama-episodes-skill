@@ -1,0 +1,24 @@
+{
+  "name": "Room 313",
+  "look": "Photorealistic vertical drama. A grand old hotel at night, warm lamp light against cold blue rain on the windows, shallow depth of field, slow deliberate camera, film grain. Natural sound with a sparse low piano. No text on screen.",
+  "settings": {
+    "model": "alibaba/wan-3.0",
+    "aspect_ratio": "9:16",
+    "resolution": "720p",
+    "seconds": 8
+  },
+  "cast": [
+    {
+      "name": "Nora",
+      "looks": "a woman in her late twenties with a short dark bob, a dark green wool coat and a cream turtleneck",
+      "voice": "woman",
+      "picture": "https://raw.githubusercontent.com/founden-bot/drama-episodes-skill/main/docs/cast/nora.jpg"
+    },
+    {
+      "name": "Mr. Hale",
+      "looks": "a night manager in his sixties with grey hair, a moustache, wire glasses, a white shirt and a burgundy waistcoat",
+      "voice": "deep",
+      "picture": "https://raw.githubusercontent.com/founden-bot/drama-episodes-skill/main/docs/cast/hale.jpg"
+    }
+  ]
+}
