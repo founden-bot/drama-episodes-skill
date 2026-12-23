@@ -61,7 +61,7 @@ A shot is 40 to 80 words of plain text that a camera could film in the time it h
 ```
 
 - `picture` is a file in the folder or an https address. Leave it out and `cast` makes it.
-- `voice` is one of girl, boy, woman, man, deep, storyteller, grandmother, robot, villain, creature. Up to three voices in an episode, the narrator included. Leave `narrator` out when nobody tells the story.
+- `voice` is one of girl, boy, woman, man, deep, storyteller, grandmother, robot, villain, creature. Give one to everybody who speaks. A shot takes three voices, the narrator included: with a bigger cast it takes those of the characters it names, so name whoever speaks in every shot. Leave `narrator` out when nobody tells the story.
 - `settings.model` can be any video model that keeps characters and voices. A name that does not fit is answered with the list of those that do.
 - Up to five characters in an episode. Leave out of `cast` whoever is not in it.
 

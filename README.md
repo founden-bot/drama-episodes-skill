@@ -29,7 +29,7 @@ You need Node 20 or newer, and ffmpeg to join the shots. Rendering is paid per s
 | | How it is kept |
 |---|---|
 | Faces, hair, clothes | One picture of each character, sent with every shot |
-| Voices | One of ten recorded voices per character, sent with every shot |
+| Voices | One of ten recorded voices per character. A shot takes up to three: those of the characters it names |
 | The look | The same words open every shot |
 | The moment | Episode 2 starts from the last frame of episode 1 |
 

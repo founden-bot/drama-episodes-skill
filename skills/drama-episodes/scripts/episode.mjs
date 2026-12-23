@@ -49,10 +49,25 @@ export function castLines(cast) {
   return `${who} Keep every face, hairstyle, outfit and colour exactly as in ${cast.length === 1 ? "that image" : "those images"}. The images show what each one looks like, not who is here: anyone this shot does not mention is not in it.`;
 }
 
-/** The voices in the order they are sent: the characters' own, then the narrator's. */
-export function voiceList(cast, narrator) {
-  const own = cast.filter((c) => c.voice).map((c) => ({ voice: c.voice, who: c.name }));
-  return [...own, ...(narrator ? [{ voice: narrator, who: null }] : [])].slice(0, MAX_VOICES);
+const words = (text) => ` ${String(text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ")} `;
+
+/** The shot names them: the whole name, or its last word ("Hale" for Mr. Hale). */
+function isNamed(name, text) {
+  const said = words(text), whole = words(name), last = whole.trim().split(" ").pop();
+  return whole.trim() !== "" && (said.includes(whole) || (last.length > 2 && said.includes(` ${last} `)));
+}
+
+/** Whose voices go with a shot when more characters have one than a shot takes: those it names, then those named last
+ *  before it, then the order of series.json. `unheard` is whoever it names beyond that. */
+export function voicesFor(series, shots, index) {
+  const voiced = (series.cast ?? []).filter((c) => c.voice);
+  const room = MAX_VOICES - (series.narrator ? 1 : 0);
+  const since = (c) => { for (let i = index; i >= 0; i--) if (isNamed(c.name, shots[i])) return index - i; return shots.length; };
+  const kept = new Set(voiced.length <= room ? voiced : voiced.map((c, i) => ({ c, i, since: since(c) })).sort((a, b) => a.since - b.since || a.i - b.i).slice(0, room).map((x) => x.c));
+  return {
+    voices: [...voiced.filter((c) => kept.has(c)).map((c) => ({ voice: c.voice, who: c.name })), ...(series.narrator ? [{ voice: series.narrator, who: null }] : [])],
+    unheard: voiced.filter((c) => !kept.has(c) && isNamed(c.name, shots[index])).map((c) => c.name),
+  };
 }
 
 const VOICE_RULE =
@@ -71,9 +86,9 @@ export function voiceLines(voices) {
 export function shotsOf(series, episode, startFrame) {
   const cast = series.cast ?? [];
   const pictures = cast.map((c) => c.picture);
-  const voices = voiceList(cast, series.narrator);
   const n = cast.length + 1;
   return episode.shots.map((text, i) => {
+    const { voices } = voicesFor(series, episode.shots, i);
     const frame = !startFrame ? "" : i === 0
       ? `Image ${n} is the last frame of the episode before this one. Start from that moment and that place.`
       : `Image ${n} is a frame of the episode before this one. Anyone and anything from it that is in this shot looks exactly the same here.`;
@@ -99,8 +114,6 @@ export function problemsOf(series, episode) {
     if (c.voice && !VOICES.includes(c.voice)) found.push(`${c.name}: "${c.voice}" is not a voice. Choose one of ${VOICES.join(", ")}.`);
   }
   if (series.narrator && !VOICES.includes(series.narrator)) found.push(`narrator: "${series.narrator}" is not a voice. Choose one of ${VOICES.join(", ")}.`);
-  const speaking = cast.filter((c) => c.voice).length + (series.narrator ? 1 : 0);
-  if (speaking > MAX_VOICES) found.push(`${speaking} voices are set, and a shot takes ${MAX_VOICES}. Give a voice only to who speaks in this episode.`);
   if (!Array.isArray(episode.shots) || !episode.shots.length) found.push('The episode has no "shots".');
   else episode.shots.forEach((s, i) => { if (typeof s !== "string" || !s.trim()) found.push(`Shot ${i + 1} is empty.`); });
   return found;
@@ -200,10 +213,14 @@ async function quote(folder, number) {
   return { series, episode, settings, from, each };
 }
 
-function say(number, { episode, settings, from, each }, shots = episode.shots.length) {
+function say(number, { series, episode, settings, from, each }, shots = episode.shots.length) {
   console.log(`Episode ${number}: ${shots} ${shots === 1 ? "shot" : "shots"} of ${settings.seconds} seconds, ${settings.resolution}, ${settings.aspect_ratio}, with ${settings.model}.`);
   console.log(from ? `It starts from ${from}.` : "It starts fresh, with no frame of an earlier episode.");
   console.log(`About ${money(each * shots)} (${money(each)} a shot). A shot that fails costs nothing.`);
+  episode.shots.forEach((_, i) => {
+    const { unheard } = voicesFor(series, episode.shots, i);
+    if (unheard.length) console.log(`Shot ${i + 1} names more than ${MAX_VOICES} characters with a voice. If ${unheard.join(" or ")} speaks in it, write that line as a shot of its own.`);
+  });
 }
 
 async function start(folder, number, plan, index, take) {
